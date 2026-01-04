@@ -13,7 +13,10 @@ import Profile from './pages/Profile';
 import AdminProducts from './pages/AdminProducts';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminUsers from './pages/AdminUsers';
+import AdminCarriers from './pages/AdminCarriers';
+import AdminShipments from './pages/AdminShipments';
 import Register from './pages/Register';
+import TrackOrder from './pages/TrackOrder';
 
 function App() {
   return (
@@ -83,6 +86,15 @@ function App() {
             <Footer />
           </>
         } />
+        <Route path="/track-order" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <TrackOrder />
+            </main>
+            <Footer />
+          </>
+        } />
         <Route path="/profile" element={
           <>
             <Header />
@@ -102,6 +114,8 @@ function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="users" element={<AdminUsers />} />
+          <Route path="carriers" element={<AdminCarriers />} />
+          <Route path="shipments" element={<AdminShipments />} />
           {/* Add more admin routes here as needed */}
         </Route>
       </Routes>

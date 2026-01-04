@@ -69,10 +69,6 @@ const Profile: React.FC = () => {
                   <label className="block text-sm font-medium text-neutral-600">Email</label>
                   <p className="text-lg">{user.email}</p>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-600">Role</label>
-                  <p className="text-lg capitalize">{user.role}</p>
-                </div>
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import type { User } from '../types';
+import UserModal from '../components/admin/UserModal';
 
 const AdminUsers: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -72,45 +73,20 @@ const AdminUsers: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <UserModal
+        show={showEditModal}
+        onClose={() => {
+          setShowEditModal(false);
+          setEditingUser(null);
+        }}
+        onSubmit={handleUpdate}
+        editingUser={editingUser}
+        formData={formData}
+        setFormData={setFormData}
+      />
       <h1 className="text-3xl font-bold text-brown-800">User Management</h1>
       <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
-          {showEditModal && editingUser && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg p-6 w-full max-w-md">
-                <h2 className="text-xl font-bold mb-4 text-brown-800">Edit User: {editingUser.name}</h2>
-                <form onSubmit={handleUpdate}>
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                    <select
-                      value={formData.role}
-                      onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-saffron-500"
-                    >
-                      <option value="USER">USER</option>
-                      <option value="ADMIN">ADMIN</option>
-                    </select>
-                  </div>
-                  <div className="flex space-x-3 pt-4">
-                    <button type="submit" className="flex-1 bg-saffron-600 hover:bg-saffron-700 text-white py-2 px-4 rounded-md transition-colors">
-                      Update User
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowEditModal(false);
-                        setEditingUser(null);
-                      }}
-                      className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-
           <table className="w-full">
             <thead className="bg-brown-50">
               <tr>

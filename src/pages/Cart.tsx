@@ -1,43 +1,9 @@
 import React from 'react';
-
-interface CartItem {
-  id: number;
-  name: string;
-  price: number;
-  quantity: number;
-  image: string;
-  orderDate?: string;
-}
+import useCartStore from '../store/cart.store';
+import { Link } from 'react-router-dom';
 
 const Cart: React.FC = () => {
-  // Mock cart data
-  const cartItems: CartItem[] = [
-    {
-      id: 1,
-      name: 'Organic Wheat Atta',
-      price: 250,
-      quantity: 2,
-      image: '/placeholder.jpg',
-    },
-    {
-      id: 2,
-      name: 'Handmade Ladoo',
-      price: 150,
-      quantity: 1,
-      image: '/placeholder.jpg',
-      orderDate: '2026-01-15',
-    },
-  ];
-
-  const updateQuantity = (id: number, quantity: number) => {
-    // TODO: Implement quantity update
-    console.log('Update quantity:', id, quantity);
-  };
-
-  const removeItem = (id: number) => {
-    // TODO: Implement item removal
-    console.log('Remove item:', id);
-  };
+  const { items: cartItems, updateQuantity, removeFromCart } = useCartStore();
 
   const totalAmount = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -48,9 +14,9 @@ const Cart: React.FC = () => {
       {cartItems.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-xl text-neutral-600 mb-4">Your cart is empty</p>
-          <a href="/products" className="btn-primary">
+          <Link to="/products" className="btn-primary">
             Continue Shopping
-          </a>
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -59,18 +25,13 @@ const Cart: React.FC = () => {
             {cartItems.map((item) => (
               <div key={item.id} className="card flex items-center gap-4">
                 <img
-                  src={item.image}
+                  src={item.imageUrl || '/placeholder.jpg'}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg"
                 />
                 <div className="flex-1">
                   <h3 className="font-semibold">{item.name}</h3>
                   <p className="text-neutral-600">₹{item.price}</p>
-                  {item.orderDate && (
-                    <p className="text-sm text-primary-600">
-                      Order Date: {new Date(item.orderDate).toLocaleDateString()}
-                    </p>
-                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -89,7 +50,7 @@ const Cart: React.FC = () => {
                 </div>
                 <span className="font-semibold">₹{item.price * item.quantity}</span>
                 <button
-                  onClick={() => removeItem(item.id)}
+                  onClick={() => removeFromCart(item.id)}
                   className="text-red-600 hover:text-red-800"
                 >
                   Remove

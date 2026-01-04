@@ -1,19 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
-
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  category: string;
-  imageUrl?: string;
-  stock: number;
-  soldQuantity: number;
-  averageRating: number;
-  reviewCount: number;
-}
+import type { Product } from '../types';
+import ProductCard from '../components/ProductCard';
 
 const Products: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -60,7 +48,7 @@ const Products: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters Sidebar */}
-        <div className="lg:w-1/4">
+        <div className="lg:w-1/4 self-start sticky top-24">
           <div className="card">
             <h2 className="text-xl font-semibold mb-4">Filters</h2>
 
@@ -124,40 +112,7 @@ const Products: React.FC = () => {
           {/* Products */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((product) => (
-              <div key={product.id} className="card">
-                <img
-                  src={product.imageUrl || '/placeholder.jpg'}
-                  alt={product.name}
-                  className="w-full h-48 object-cover rounded-lg mb-4"
-                />
-                <h3 className="font-semibold mb-2">{product.name}</h3>
-                <p className="text-sm text-neutral-600 mb-2">{product.category.replace('_', ' ')}</p>
-                <div className="flex items-center mb-2">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <span key={i} className={`text-sm ${i < Math.floor(product.averageRating) ? 'text-yellow-400' : 'text-neutral-300'}`}>
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <span className="ml-2 text-sm text-neutral-600">
-                    {product.averageRating} ({product.reviewCount} reviews)
-                  </span>
-                </div>
-                <p className="text-lg font-bold text-primary-600 mb-2">₹{product.price}</p>
-                <p className="text-sm text-neutral-500 mb-4">Sold: {product.soldQuantity}</p>
-                <div className="flex gap-2 mt-4">
-                  <button 
-                    className="btn-primary flex-1"
-                    onClick={() => console.log(`Product ${product.id} added to cart`)}
-                  >
-                    Add to Cart
-                  </button>
-                  <Link to="/festival-order" className="btn-secondary flex-1 text-center">
-                    Order for Date
-                  </Link>
-                </div>
-              </div>
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>

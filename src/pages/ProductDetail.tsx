@@ -1,44 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  category: string;
-  imageUrl?: string;
-  stock: number;
-  soldQuantity: number;
-  averageRating: number;
-  reviewCount: number;
-}
-
-interface Review {
-  id: number;
-  userId: number;
-  productId: number;
-  rating: number;
-  comment?: string;
-  createdAt: string;
-  User: {
-    name: string;
-  };
-}
+import type { Product } from '../types';
+import useCartStore from '../store/cart.store';
+import RelatedProducts from '../components/RelatedProducts';
+import ProductReviews from '../components/ProductReviews';
 
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
-  const [reviews, setReviews] = useState<Review[]>([]);
   const [quantity, setQuantity] = useState(1);
-  const [selectedDate, setSelectedDate] = useState('');
   const [loading, setLoading] = useState(true);
+  const addToCart = useCartStore((state) => state.addToCart);
 
   useEffect(() => {
     if (id) {
       fetchProduct();
-      fetchReviews();
     }
   }, [id]);
 
@@ -53,21 +31,13 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-  const fetchReviews = async () => {
-    try {
-      const response = await axios.get(`http://localhost:5000/api/reviews/${id}`);
-      setReviews(response.data.data);
-    } catch (error) {
-      console.error('Error fetching reviews:', error);
-    }
-  };
-
   if (loading || !product) {
     return <div className="flex justify-center items-center h-64">Loading...</div>;
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <button onClick={() => navigate(-1)} className="mb-4 btn-secondary">← Back to Products</button>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         {/* Product Image */}
         <div>
@@ -88,7 +58,7 @@ const ProductDetail: React.FC = () => {
           <div className="flex items-center mb-4">
             <div className="flex items-center">
               {[...Array(5)].map((_, i) => (
-                <span key={i} className={`text-lg ${i < Math.floor(product.averageRating) ? 'text-yellow-400' : 'text-neutral-300'}`}>
+                <span key={i} className={`text-lg ${i < Math.floor(product.averageRating || 0) ? 'text-yellow-400' : 'text-neutral-300'}`}>
                   ★
                 </span>
               ))}
@@ -121,21 +91,9 @@ const ProductDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Special Order Date */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium mb-2">Order for Specific Date (Optional)</label>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="input-field"
-              min={new Date().toISOString().split('T')[0]}
-            />
-          </div>
-
           {/* Action Buttons */}
           <div className="flex gap-4">
-            <button className="btn-primary flex-1 py-3">
+            <button onClick={() => addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.imageUrl })} className="btn-primary flex-1 py-3">
               Add to Cart
             </button>
             <button className="btn-secondary flex-1 py-3">
@@ -145,32 +103,8 @@ const ProductDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* Reviews Section */}
-      <div className="mt-16">
-        <h2 className="text-2xl font-bold mb-6">Customer Reviews</h2>
-        <div className="space-y-6">
-          {reviews.map((review) => (
-            <div key={review.id} className="card">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold">{review.User.name}</span>
-                <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className={`text-sm ${i < review.rating ? 'text-yellow-400' : 'text-neutral-300'}`}>
-                      ★
-                    </span>
-                  ))}
-                </div>
-              </div>
-              {review.comment && (
-                <p className="text-neutral-600">{review.comment}</p>
-              )}
-              <p className="text-sm text-neutral-400 mt-2">
-                {new Date(review.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <ProductReviews productId={product.id} />
+      <RelatedProducts category={product.category} currentProductId={product.id} />
     </div>
   );
 };

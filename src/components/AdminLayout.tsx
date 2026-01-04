@@ -46,6 +46,18 @@ const AdminLayout: React.FC = () => {
                   Users
                 </Link>
                 <Link
+                  to="/admin/carriers"
+                  className="hover:text-saffron-400 transition-colors"
+                >
+                  Carriers
+                </Link>
+                <Link
+                  to="/admin/shipments"
+                  className="hover:text-saffron-400 transition-colors"
+                >
+                  Shipments
+                </Link>
+                <Link
                   to="/admin/analytics"
                   className="hover:text-saffron-400 transition-colors"
                 >
