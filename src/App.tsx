@@ -1,7 +1,8 @@
-import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import AdminLayout from './components/AdminLayout';
+import ProtectedAdminRoute from './components/ProtectedAdminRoute';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
@@ -9,23 +10,101 @@ import FestivalOrder from './pages/FestivalOrder';
 import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
+import AdminProducts from './pages/AdminProducts';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminUsers from './pages/AdminUsers';
+import Register from './pages/Register';
 
 function App() {
   return (
     <div className="min-h-screen bg-neutral-50">
-      <Header />
-      <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/festival-order" element={<FestivalOrder />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
-        </Routes>
-      </main>
-      <Footer />
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Home />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/products" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Products />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/products/:id" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <ProductDetail />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/festival-order" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <FestivalOrder />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/cart" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Cart />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/login" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Login />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/register" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Register />
+            </main>
+            <Footer />
+          </>
+        } />
+        <Route path="/profile" element={
+          <>
+            <Header />
+            <main className="flex-1">
+              <Profile />
+            </main>
+            <Footer />
+          </>
+        } />
+
+        {/* Admin Routes */}
+        <Route path="/admin" element={
+          <ProtectedAdminRoute>
+            <AdminLayout />
+          </ProtectedAdminRoute>
+        }>
+          <Route index element={<AdminDashboard />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="users" element={<AdminUsers />} />
+          {/* Add more admin routes here as needed */}
+        </Route>
+      </Routes>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 
 interface Product {
@@ -145,13 +146,16 @@ const Products: React.FC = () => {
                 </div>
                 <p className="text-lg font-bold text-primary-600 mb-2">₹{product.price}</p>
                 <p className="text-sm text-neutral-500 mb-4">Sold: {product.soldQuantity}</p>
-                <div className="flex gap-2">
-                  <button className="btn-primary flex-1">
+                <div className="flex gap-2 mt-4">
+                  <button 
+                    className="btn-primary flex-1"
+                    onClick={() => console.log(`Product ${product.id} added to cart`)}
+                  >
                     Add to Cart
                   </button>
-                  <button className="btn-secondary flex-1">
+                  <Link to="/festival-order" className="btn-secondary flex-1 text-center">
                     Order for Date
-                  </button>
+                  </Link>
                 </div>
               </div>
             ))}

@@ -93,9 +93,17 @@ const Home: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-lg font-bold text-primary-600 mb-4">₹{product.price}</p>
-                <button className="btn-primary w-full">
-                  Add to Cart
-                </button>
+                <div className="flex gap-2 mt-4">
+                  <button
+                    className="btn-primary w-full"
+                    onClick={() => console.log(`Product ${product.id} added to cart`)}
+                  >
+                    Add to Cart
+                  </button>
+                  <Link to="/festival-order" className="btn-secondary w-full text-center">
+                    Order for Date
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

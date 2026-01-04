@@ -24,9 +24,16 @@ const Login: React.FC = () => {
 
     try {
       const response = await axios.post('http://localhost:5000/api/users/login', formData);
-      localStorage.setItem('token', response.data.data.token);
-      // TODO: Redirect to dashboard or home
-      console.log('Login successful:', response.data);
+      const { token, ...userData } = response.data.data;
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(userData));
+
+      // Redirect based on user role
+      if (userData.role === 'ADMIN') {
+        window.location.href = '/admin';
+      } else {
+        window.location.href = '/';
+      }
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {

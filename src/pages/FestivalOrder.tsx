@@ -1,164 +1,116 @@
-import React, { useState } from 'react';
-
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  quantity: number;
-}
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import type { Product } from '../types';
 
 const FestivalOrder: React.FC = () => {
+  const [step, setStep] = useState(1);
+  const [products, setProducts] = useState<Product[]>([]);
   const [selectedDate, setSelectedDate] = useState('');
   const [occasion, setOccasion] = useState('');
-  const [selectedProducts, setSelectedProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Record<number, number>>({});
 
-  // Mock products for festival orders
-  const festivalProducts = [
-    { id: 1, name: 'Handmade Ladoo', price: 150, category: 'sweets' },
-    { id: 2, name: 'Traditional Barfi', price: 200, category: 'sweets' },
-    { id: 3, name: 'Festival Snacks Pack', price: 300, category: 'snacks' },
-  ];
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get('http://localhost:5000/api/products?category=HANDMADE_SWEETS');
+        setProducts(response.data.data);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+      }
+    };
+    fetchProducts();
+  }, []);
 
-  const addProduct = (product: Omit<Product, 'quantity'>) => {
-    const existing = selectedProducts.find(p => p.id === product.id);
-    if (existing) {
-      setSelectedProducts(prev =>
-        prev.map(p =>
-          p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p
-        )
-      );
-    } else {
-      setSelectedProducts(prev => [...prev, { ...product, quantity: 1 }]);
-    }
+  const handleQuantityChange = (productId: number, quantity: number) => {
+    setCart(prev => ({ ...prev, [productId]: Math.max(0, quantity) }));
   };
 
-  const updateQuantity = (id: number, quantity: number) => {
-    if (quantity <= 0) {
-      setSelectedProducts(prev => prev.filter(p => p.id !== id));
-    } else {
-      setSelectedProducts(prev =>
-        prev.map(p => p.id === id ? { ...p, quantity } : p)
-      );
+  const selectedProducts = products.filter(p => cart[p.id] > 0);
+  const totalAmount = selectedProducts.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+
+  const handleSubmit = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.post('http://localhost:5000/api/orders/festival', {
+        deliveryDate: selectedDate,
+        occasion,
+        items: selectedProducts.map(p => ({ productId: p.id, quantity: cart[p.id] })),
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      alert('Order placed successfully!');
+      setStep(4);
+    } catch (error) {
+      console.error('Error placing order:', error);
+      alert('Failed to place order.');
     }
   };
-
-  const totalAmount = selectedProducts.reduce((sum, product) => sum + product.price * product.quantity, 0);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-bold mb-8">Festival & Occasion Orders</h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Order Form */}
-        <div className="space-y-6">
-          {/* Date Selection */}
-          <div className="card">
-            <h2 className="text-xl font-semibold mb-4">Select Date</h2>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="input-field"
-              min={new Date().toISOString().split('T')[0]}
-            />
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h1 className="text-4xl font-bold text-center mb-12 text-brown-800">Festival & Occasion Orders</h1>
+      <div className="card p-8">
+        {step === 1 && (
+          <div>
+            <h2 className="text-2xl font-semibold mb-6">Step 1: Select Date & Occasion</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <input type="date" value={selectedDate} onChange={e => setSelectedDate(e.target.value)} className="input-field" min={new Date().toISOString().split('T')[0]} />
+              <select value={occasion} onChange={e => setOccasion(e.target.value)} className="input-field">
+                <option value="">Select Occasion</option>
+                <option value="diwali">Diwali</option>
+                <option value="holi">Holi</option>
+              </select>
+            </div>
+            <button onClick={() => setStep(2)} disabled={!selectedDate} className="btn-primary mt-8 w-full">Next</button>
           </div>
-
-          {/* Occasion Selection */}
-          <div className="card">
-            <h2 className="text-xl font-semibold mb-4">Occasion</h2>
-            <select
-              value={occasion}
-              onChange={(e) => setOccasion(e.target.value)}
-              className="input-field"
-            >
-              <option value="">Select Occasion</option>
-              <option value="diwali">Diwali</option>
-              <option value="holi">Holi</option>
-              <option value="wedding">Wedding</option>
-              <option value="birthday">Birthday</option>
-              <option value="custom">Custom Event</option>
-            </select>
-          </div>
-
-          {/* Product Selection */}
-          <div className="card">
-            <h2 className="text-xl font-semibold mb-4">Select Products</h2>
-            <div className="space-y-4">
-              {festivalProducts.map((product) => (
-                <div key={product.id} className="flex items-center justify-between p-4 border border-neutral-200 rounded-lg">
-                  <div>
-                    <h3 className="font-medium">{product.name}</h3>
-                    <p className="text-sm text-neutral-600">₹{product.price}</p>
+        )}
+        {step === 2 && (
+          <div>
+            <h2 className="text-2xl font-semibold mb-6">Step 2: Choose Your Sweets</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {products.map(p => (
+                <div key={p.id} className="card">
+                  <img src={p.imageUrl || '/placeholder.jpg'} alt={p.name} className="w-full h-40 object-cover rounded-lg mb-4" />
+                  <h3 className="font-semibold">{p.name}</h3>
+                  <p className="text-lg font-bold text-primary-600">₹{p.price}</p>
+                  <div className="flex items-center gap-2 mt-4">
+                    <button onClick={() => handleQuantityChange(p.id, (cart[p.id] || 0) - 1)} className="btn-secondary px-2 py-1">-</button>
+                    <span className="w-12 text-center">{cart[p.id] || 0}</span>
+                    <button onClick={() => handleQuantityChange(p.id, (cart[p.id] || 0) + 1)} className="btn-secondary px-2 py-1">+</button>
                   </div>
-                  <button
-                    onClick={() => addProduct(product)}
-                    className="btn-primary"
-                  >
-                    Add
-                  </button>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Order Summary */}
-        <div className="card">
-          <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
-
-          {selectedDate && (
-            <p className="mb-4">
-              <span className="font-medium">Date:</span> {new Date(selectedDate).toLocaleDateString()}
-            </p>
-          )}
-
-          {occasion && (
-            <p className="mb-4">
-              <span className="font-medium">Occasion:</span> {occasion}
-            </p>
-          )}
-
-          <div className="space-y-4 mb-6">
-            {selectedProducts.map((product) => (
-              <div key={product.id} className="flex items-center justify-between">
-                <div className="flex-1">
-                  <h3 className="font-medium">{product.name}</h3>
-                  <p className="text-sm text-neutral-600">₹{product.price} each</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => updateQuantity(product.id, product.quantity - 1)}
-                    className="btn-secondary px-2 py-1 text-sm"
-                  >
-                    -
-                  </button>
-                  <span className="w-8 text-center">{product.quantity}</span>
-                  <button
-                    onClick={() => updateQuantity(product.id, product.quantity + 1)}
-                    className="btn-secondary px-2 py-1 text-sm"
-                  >
-                    +
-                  </button>
-                </div>
-                <span className="font-medium ml-4">₹{product.price * product.quantity}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="border-t pt-4">
-            <div className="flex justify-between text-lg font-bold">
-              <span>Total:</span>
-              <span>₹{totalAmount}</span>
+            <div className="flex justify-between mt-8">
+              <button onClick={() => setStep(1)} className="btn-secondary">Back</button>
+              <button onClick={() => setStep(3)} disabled={selectedProducts.length === 0} className="btn-primary">Review Order</button>
             </div>
           </div>
-
-          <button
-            className="btn-primary w-full mt-6 py-3"
-            disabled={!selectedDate || selectedProducts.length === 0}
-          >
-            Place Festival Order
-          </button>
-        </div>
+        )}
+        {step === 3 && (
+          <div>
+            <h2 className="text-2xl font-semibold mb-6">Step 3: Review Your Order</h2>
+            <p><strong>Date:</strong> {new Date(selectedDate).toLocaleDateString()}</p>
+            <p><strong>Occasion:</strong> {occasion}</p>
+            <ul className="divide-y my-6">
+              {selectedProducts.map(p => (
+                <li key={p.id} className="py-4 flex justify-between items-center">
+                  <span>{p.name} x {cart[p.id]}</span>
+                  <span>₹{p.price * cart[p.id]}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xl font-bold text-right">Total: ₹{totalAmount}</p>
+            <div className="flex justify-between mt-8">
+              <button onClick={() => setStep(2)} className="btn-secondary">Back</button>
+              <button onClick={handleSubmit} className="btn-primary">Confirm & Place Order</button>
+            </div>
+          </div>
+        )}
+        {step === 4 && (
+          <div className="text-center py-12">
+            <h2 className="text-3xl font-bold text-green-600 mb-4">Thank You!</h2>
+            <p>Your festival order has been placed successfully.</p>
+          </div>
+        )}
       </div>
     </div>
   );
