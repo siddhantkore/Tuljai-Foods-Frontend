@@ -13,17 +13,17 @@ const AdminLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-neutral-50">
       {/* Admin Header */}
-      <header className="bg-brown-800 text-white shadow-lg">
+      <header className="bg-brown-800 text-white shadow-lg relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-8">
               <Link to="/admin" className="text-xl font-bold text-saffron-400">
                 Tuljai Foods Admin
               </Link>
-              <nav className="hidden md:flex space-x-6">
+              <nav className="hidden md:flex space-x-6 text-white">
                 <Link
                   to="/admin"
-                  className="admin-nav-link"
+                  className="admin-nav-link text-white font-medium"
                 >
                   Dashboard
                 </Link>

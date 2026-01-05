@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '../types';
 import useCartStore from '../store/cart.store';
+import { addOrUpdateServerCartItem } from '../utils/cart.api';
 
 interface ProductCardProps {
   product: Product;
@@ -33,9 +34,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="flex justify-between items-center mt-auto">
           <p className="text-lg font-bold text-primary-600">₹{product.price}</p>
           <button
-            onClick={(e) => {
+            onClick={async (e) => {
               e.preventDefault();
               addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.imageUrl });
+              try {
+                const token = sessionStorage.getItem('token');
+                if (token) {
+                  await addOrUpdateServerCartItem(product.id, 1);
+                }
+              } catch (err) {
+                // non-fatal: keep local cart
+                console.warn('Server cart update failed', err);
+              }
             }}
             className="btn-primary text-sm"
           >

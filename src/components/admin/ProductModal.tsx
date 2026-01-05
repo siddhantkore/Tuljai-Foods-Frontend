@@ -61,7 +61,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
             <select required value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="input-field">
               <option value="">Select Category</option>
               {categories.map(category => (
-                <option key={category} value={category}>{category.replace('_', ' ')}</option>
+                <option key={category} value={category}>{category?.replace('_', ' ')}</option>
               ))}
             </select>
           </div>

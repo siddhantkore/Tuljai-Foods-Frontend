@@ -6,6 +6,7 @@ import useCartStore from '../store/cart.store';
 import RelatedProducts from '../components/RelatedProducts';
 import ProductReviews from '../components/ProductReviews';
 import Slider from 'react-slick';
+import { addOrUpdateServerCartItem } from '../utils/cart.api';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 
@@ -16,6 +17,8 @@ const ProductDetail: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const addToCart = useCartStore((state) => state.addToCart);
+  import.meta.env; // keep Vite happy
+  import('../utils/cart.api');
 
   const sliderSettings = {
     dots: true,
@@ -85,7 +88,7 @@ const ProductDetail: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold mb-4">{product.name}</h1>
           <p className="text-neutral-600 mb-4">{product.description}</p>
-          <p className="text-sm text-neutral-500 mb-2">Category: {product.category.replace('_', ' ')}</p>
+          <p className="text-sm text-neutral-500 mb-2">Category: {product.category?.replace('_', ' ') || 'Uncategorized'}</p>
 
           {/* Rating */}
           <div className="flex items-center mb-4">
@@ -126,7 +129,17 @@ const ProductDetail: React.FC = () => {
 
           {/* Action Buttons */}
           <div className="flex gap-4">
-            <button onClick={() => addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.media && product.media.length > 0 ? product.media[0].url : undefined })} className="btn-primary flex-1 py-3">
+            <button onClick={async () => {
+              addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.media && product.media.length > 0 ? product.media[0].url : undefined });
+              try {
+                const token = sessionStorage.getItem('token');
+                if (token) {
+                  await addOrUpdateServerCartItem(product.id, quantity);
+                }
+              } catch (err) {
+                console.warn('Server cart update failed', err);
+              }
+            }} className="btn-primary flex-1 py-3">
               Add to Cart
             </button>
             <button className="btn-secondary flex-1 py-3">

@@ -113,8 +113,10 @@ const AdminProducts: React.FC = () => {
       resetForm();
       setNewMediaFiles([]);
       setMediaToDelete([]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving product:', error);
+      const msg = error?.response?.data?.message || 'Failed to save product';
+      alert(msg);
     }
   };
 
@@ -158,16 +160,27 @@ const AdminProducts: React.FC = () => {
     setMediaToDelete([]);
   };
 
-  const categories = [
-    'HANDMADE_SWEETS',
-    'SNACKS',
-    'PULSES_GRAINS',
-    'PICKLES',
-    'SPICES_MASALAS',
-    'NUTS_SEEDS',
-    'TRADITIONAL_SEEDS_HERBS',
-    'NATURAL_OILS',
-  ];
+  const [categories, setCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/categories');
+        // categories may be nested; flatten to top-level names
+        const names: string[] = [];
+        (res.data.data || []).forEach((cat: any) => {
+          names.push(cat.name);
+          if (Array.isArray(cat.children)) {
+            cat.children.forEach((c: any) => names.push(c.name));
+          }
+        });
+        setCategories(names);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   if (loading) {
     return <div className="text-center py-8">Loading...</div>;
@@ -252,29 +265,31 @@ const AdminProducts: React.FC = () => {
                       <div className="flex-shrink-0 h-12 w-12">
                         <img
                           className="h-12 w-12 rounded-lg object-cover"
-                          src={product.media && product.media.length > 0 ? product.media[0].url : '/placeholder.jpg'}
+                          src={product.media && product.media.length > 0 ? product.media[0].url : '/placeholder.svg'}
                           alt={product.name}
+                          loading="lazy"
+                          onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.svg'; }}
                         />
                       </div>
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-brown-900">
                           {product.name}
                         </div>
-                        <div className="text-sm text-gray-500 truncate max-w-xs">
+                        <div className="text-sm text-neutral-600 truncate max-w-xs">
                           {product.description}
                         </div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">
-                      {product.category.replace('_', ' ')}
+                    <span className="text-sm text-brown-900">
+                      {product.category?.replace('_', ' ') || 'Uncategorized'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-brown-900">
                     ₹{product.price}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-brown-900">
                     {product.stock}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

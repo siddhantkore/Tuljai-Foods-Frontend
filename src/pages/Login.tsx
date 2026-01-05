@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import useCartStore from '../store/cart.store';
+import { mergeServerCart, getServerCart } from '../utils/cart.api';
 
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -28,6 +30,22 @@ const Login: React.FC = () => {
       const { token, ...userData } = response.data.data;
       sessionStorage.setItem('token', token);
       sessionStorage.setItem('user', JSON.stringify(userData));
+
+      // Merge local cart into server cart (if any) and replace store with server cart
+      try {
+        const localItems = useCartStore.getState().items;
+        if (localItems && localItems.length > 0) {
+          await mergeServerCart(localItems.map((i) => ({ id: i.id, quantity: i.quantity })));
+        }
+        const serverCart = await getServerCart();
+        if (serverCart) {
+          // serverCart is array of items with product info
+          useCartStore.getState().setItems(serverCart.map((it: any) => ({ id: it.productId, name: it.product?.name || '', price: it.product?.price || 0, imageUrl: it.product?.media && it.product.media.length > 0 ? it.product.media[0].url : undefined, quantity: it.quantity })));
+        }
+      } catch (err) {
+        // non-fatal: keep using local cart
+        console.warn('Cart sync failed', err);
+      }
 
       // Redirect based on user role
       if (userData.role === 'ADMIN') {

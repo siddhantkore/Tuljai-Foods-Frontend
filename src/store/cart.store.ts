@@ -15,6 +15,8 @@ interface CartState {
   removeFromCart: (itemId: number) => void;
   updateQuantity: (itemId: number, quantity: number) => void;
   clearCart: () => void;
+  // Replace entire items (used when syncing from server)
+  setItems: (items: CartItem[]) => void;
 }
 
 const useCartStore = create<CartState>()(
@@ -42,6 +44,7 @@ const useCartStore = create<CartState>()(
           ),
         })),
       clearCart: () => set({ items: [] }),
+      setItems: (items) => set({ items }),
     }),
     {
       name: 'cart-storage',

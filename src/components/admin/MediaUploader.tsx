@@ -39,10 +39,10 @@ const MediaUploader: React.FC<MediaUploaderProps> = ({
         {existingMedia.map((media) => (
           <div key={media.id} className="relative group">
             {media.type === 'image' ? (
-              <img src={media.url} alt="Existing media" className="h-24 w-24 object-cover rounded-md" />
+              <img src={media.url} alt="Existing media" className="h-24 w-24 object-cover rounded-md" loading="lazy" onError={(e: any) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.svg'; }} />
             ) : (
               <video src={media.url} className="h-24 w-24 object-cover rounded-md" />
-            )}
+            )} 
             <button 
               type="button"
               onClick={() => onRemoveExistingMedia(media.id)}
