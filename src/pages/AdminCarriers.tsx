@@ -28,7 +28,7 @@ const AdminCarriers: React.FC = () => {
 
   const fetchCarriers = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await axios.get('http://localhost:5000/api/carriers', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -52,7 +52,7 @@ const AdminCarriers: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const config = { headers: { Authorization: `Bearer ${token}` } };
 
       if (editingCarrier) {
@@ -84,7 +84,7 @@ const AdminCarriers: React.FC = () => {
   const handleDelete = async (id: number) => {
     if (window.confirm('Are you sure you want to delete this carrier?')) {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         await axios.delete(`http://localhost:5000/api/carriers/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });

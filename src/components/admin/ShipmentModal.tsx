@@ -25,11 +25,11 @@ const ShipmentModal: React.FC<ShipmentModalProps> = ({ show, onClose, onSubmit, 
   useEffect(() => {
     if (show) {
       const fetchData = async () => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const config = { headers: { Authorization: `Bearer ${token}` } };
         try {
           const [ordersRes, carriersRes] = await Promise.all([
-            axios.get('http://localhost:5000/api/orders', config),
+            axios.get('http://localhost:5000/api/orders/admin', config),
             axios.get('http://localhost:5000/api/carriers', config),
           ]);
           setOrders(ordersRes.data.data);

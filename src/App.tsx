@@ -15,6 +15,10 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminUsers from './pages/AdminUsers';
 import AdminCarriers from './pages/AdminCarriers';
 import AdminShipments from './pages/AdminShipments';
+import AdminCategories from './pages/AdminCategories';
+import AdminDiscounts from './pages/AdminDiscounts';
+import AdminFestivalOrders from './pages/AdminFestivalOrders';
+import AdminAnalytics from './pages/AdminAnalytics';
 import Register from './pages/Register';
 import TrackOrder from './pages/TrackOrder';
 
@@ -116,6 +120,10 @@ function App() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="carriers" element={<AdminCarriers />} />
           <Route path="shipments" element={<AdminShipments />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="discounts" element={<AdminDiscounts />} />
+          <Route path="festival-orders" element={<AdminFestivalOrders />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
           {/* Add more admin routes here as needed */}
         </Route>
       </Routes>

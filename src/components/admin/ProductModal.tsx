@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Product } from '../../types';
+import MediaUploader from './MediaUploader';
 
 interface ProductModalProps {
   show: boolean;
@@ -9,9 +10,25 @@ interface ProductModalProps {
   formData: any;
   setFormData: (data: any) => void;
   categories: string[];
+  newMediaFiles: File[];
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemoveNewMedia: (index: number) => void;
+  onRemoveExistingMedia: (id: number) => void;
 }
 
-const ProductModal: React.FC<ProductModalProps> = ({ show, onClose, onSubmit, editingProduct, formData, setFormData, categories }) => {
+const ProductModal: React.FC<ProductModalProps> = ({
+  show,
+  onClose,
+  onSubmit,
+  editingProduct,
+  formData,
+  setFormData,
+  categories,
+  newMediaFiles,
+  onFileChange,
+  onRemoveNewMedia,
+  onRemoveExistingMedia,
+}) => {
   if (!show) return null;
 
   return (
@@ -48,10 +65,13 @@ const ProductModal: React.FC<ProductModalProps> = ({ show, onClose, onSubmit, ed
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-            <input type="url" value={formData.imageUrl} onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })} className="input-field" />
-          </div>
+          <MediaUploader
+            existingMedia={editingProduct?.media || []}
+            newMediaFiles={newMediaFiles}
+            onFileChange={onFileChange}
+            onRemoveNewMedia={onRemoveNewMedia}
+            onRemoveExistingMedia={onRemoveExistingMedia}
+          />
           <div className="flex space-x-3 pt-4">
             <button type="submit" className="flex-1 btn-primary">
               {editingProduct ? 'Update' : 'Add'} Product

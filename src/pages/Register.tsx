@@ -23,8 +23,8 @@ const Register: React.FC = () => {
     try {
       const response = await axios.post('http://localhost:5000/api/users/register', formData);
       const { token, ...userData } = response.data.data;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('user', JSON.stringify(userData));
       window.location.href = '/';
     } catch (err: any) {
       setError(err.response?.data?.error || 'Registration failed');

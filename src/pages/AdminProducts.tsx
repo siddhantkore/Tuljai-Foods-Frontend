@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import type { Product } from '../types';
 import ProductModal from '../components/admin/ProductModal';
+import useDebounce from '../hooks/useDebounce';
 
 const AdminProducts: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -9,6 +10,8 @@ const AdminProducts: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState({
@@ -16,25 +19,36 @@ const AdminProducts: React.FC = () => {
     description: '',
     price: '',
     category: '',
-    imageUrl: '',
     stock: '',
   });
+  const [newMediaFiles, setNewMediaFiles] = useState<File[]>([]);
+  const [mediaToDelete, setMediaToDelete] = useState<number[]>([]);
 
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const itemsPerPage = 10;
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [currentPage, categoryFilter, debouncedSearchTerm]);
 
   const fetchProducts = async () => {
+    setLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/admin/products', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const token = sessionStorage.getItem('token');
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: itemsPerPage.toString(),
+        search: debouncedSearchTerm,
+        category: categoryFilter,
       });
-      setProducts(response.data.data || response.data);
+      const response = await axios.get(`http://localhost:5000/api/admin/products?${params}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setProducts(response.data.data);
+      setTotalPages(response.data.pagination.pages);
+      setTotalProducts(response.data.pagination.total);
     } catch (error) {
       console.error('Error fetching products:', error);
     } finally {
@@ -42,33 +56,48 @@ const AdminProducts: React.FC = () => {
     }
   };
 
-  const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         product.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !categoryFilter || product.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setNewMediaFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+    }
+  };
 
-  const paginatedProducts = filteredProducts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const handleRemoveNewMedia = (index: number) => {
+    setNewMediaFiles(prev => prev.filter((_, i) => i !== index));
+  };
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const handleRemoveExistingMedia = (id: number) => {
+    setMediaToDelete(prev => [...prev, id]);
+    if (editingProduct) {
+      setEditingProduct({
+        ...editingProduct,
+        media: editingProduct.media?.filter(m => m.id !== id)
+      });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const token = localStorage.getItem('token');
-      const productData = {
-        ...formData,
-        price: parseFloat(formData.price),
-        stock: parseInt(formData.stock),
-      };
+    const productData = new FormData();
+    Object.keys(formData).forEach(key => {
+      productData.append(key, formData[key as keyof typeof formData]);
+    });
 
+    if (newMediaFiles.length > 0) {
+      newMediaFiles.forEach(file => {
+        productData.append('media', file);
+      });
+    }
+    if (mediaToDelete.length > 0) {
+      productData.append('mediaToDelete', JSON.stringify(mediaToDelete));
+    }
+
+    try {
+      const token = sessionStorage.getItem('token');
       const config = {
         headers: {
           Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data',
         },
       };
 
@@ -82,6 +111,8 @@ const AdminProducts: React.FC = () => {
       setShowAddModal(false);
       setEditingProduct(null);
       resetForm();
+      setNewMediaFiles([]);
+      setMediaToDelete([]);
     } catch (error) {
       console.error('Error saving product:', error);
     }
@@ -94,7 +125,6 @@ const AdminProducts: React.FC = () => {
       description: product.description,
       price: product.price.toString(),
       category: product.category,
-      imageUrl: product.imageUrl || '',
       stock: product.stock.toString(),
     });
     setShowAddModal(true);
@@ -103,7 +133,7 @@ const AdminProducts: React.FC = () => {
   const handleDelete = async (id: number) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         await axios.delete(`http://localhost:5000/api/admin/products/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -122,9 +152,10 @@ const AdminProducts: React.FC = () => {
       description: '',
       price: '',
       category: '',
-      imageUrl: '',
       stock: '',
     });
+    setNewMediaFiles([]);
+    setMediaToDelete([]);
   };
 
   const categories = [
@@ -214,14 +245,14 @@ const AdminProducts: React.FC = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedProducts.map((product) => (
+              {products.map((product) => (
                 <tr key={product.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="flex-shrink-0 h-12 w-12">
                         <img
                           className="h-12 w-12 rounded-lg object-cover"
-                          src={product.imageUrl || '/placeholder.jpg'}
+                          src={product.media && product.media.length > 0 ? product.media[0].url : '/placeholder.jpg'}
                           alt={product.name}
                         />
                       </div>
@@ -282,7 +313,7 @@ const AdminProducts: React.FC = () => {
           <div className="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-700">
-                Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredProducts.length)} of {filteredProducts.length} results
+                Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalProducts)} of {totalProducts} results
               </div>
               <div className="flex space-x-2">
                 <button
@@ -330,6 +361,10 @@ const AdminProducts: React.FC = () => {
         formData={formData}
         setFormData={setFormData}
         categories={categories}
+        newMediaFiles={newMediaFiles}
+        onFileChange={handleFileChange}
+        onRemoveNewMedia={handleRemoveNewMedia}
+        onRemoveExistingMedia={handleRemoveExistingMedia}
       />
     </div>
   );

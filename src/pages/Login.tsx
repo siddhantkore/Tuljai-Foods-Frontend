@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 const Login: React.FC = () => {
@@ -9,6 +9,7 @@ const Login: React.FC = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -25,14 +26,14 @@ const Login: React.FC = () => {
     try {
       const response = await axios.post('http://localhost:5000/api/users/login', formData);
       const { token, ...userData } = response.data.data;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('user', JSON.stringify(userData));
 
       // Redirect based on user role
       if (userData.role === 'ADMIN') {
-        window.location.href = '/admin';
+        navigate('/admin');
       } else {
-        window.location.href = '/';
+        navigate('/');
       }
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed');

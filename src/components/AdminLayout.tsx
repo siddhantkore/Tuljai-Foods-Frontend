@@ -5,8 +5,8 @@ const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     navigate('/');
   };
 
@@ -23,43 +23,61 @@ const AdminLayout: React.FC = () => {
               <nav className="hidden md:flex space-x-6">
                 <Link
                   to="/admin"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/admin/products"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Products
                 </Link>
                 <Link
+                  to="/admin/categories"
+                  className="admin-nav-link"
+                >
+                  Categories
+                </Link>
+                <Link
+                  to="/admin/discounts"
+                  className="admin-nav-link"
+                >
+                  Discounts
+                </Link>
+                <Link
                   to="/admin/orders"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Orders
                 </Link>
                 <Link
+                  to="/admin/festival-orders"
+                  className="admin-nav-link"
+                >
+                  Festival Orders
+                </Link>
+                <Link
                   to="/admin/users"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Users
                 </Link>
                 <Link
                   to="/admin/carriers"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Carriers
                 </Link>
                 <Link
                   to="/admin/shipments"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Shipments
                 </Link>
                 <Link
                   to="/admin/analytics"
-                  className="hover:text-saffron-400 transition-colors"
+                  className="admin-nav-link"
                 >
                   Analytics
                 </Link>

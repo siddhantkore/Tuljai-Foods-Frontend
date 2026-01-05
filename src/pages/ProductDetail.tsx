@@ -5,6 +5,9 @@ import type { Product } from '../types';
 import useCartStore from '../store/cart.store';
 import RelatedProducts from '../components/RelatedProducts';
 import ProductReviews from '../components/ProductReviews';
+import Slider from 'react-slick';
+import 'slick-carousel/slick/slick.css';
+import 'slick-carousel/slick/slick-theme.css';
 
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -13,6 +16,15 @@ const ProductDetail: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const addToCart = useCartStore((state) => state.addToCart);
+
+  const sliderSettings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    adaptiveHeight: true,
+  };
 
   useEffect(() => {
     if (id) {
@@ -41,11 +53,32 @@ const ProductDetail: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         {/* Product Image */}
         <div>
-          <img
-            src={product.imageUrl || '/placeholder.jpg'}
-            alt={product.name}
-            className="w-full rounded-lg shadow-lg"
-          />
+          {product.media && product.media.length > 0 ? (
+            <Slider {...sliderSettings}>
+              {product.media.map((mediaItem) => (
+                <div key={mediaItem.id}>
+                  {mediaItem.type === 'video' ? (
+                    <video controls className="w-full h-auto rounded-lg shadow-lg">
+                      <source src={mediaItem.url} type="video/mp4" />
+                      Your browser does not support the video tag.
+                    </video>
+                  ) : (
+                    <img
+                      src={mediaItem.url}
+                      alt={product.name}
+                      className="w-full h-auto rounded-lg shadow-lg"
+                    />
+                  )}
+                </div>
+              ))}
+            </Slider>
+          ) : (
+            <img
+              src={'/placeholder.jpg'}
+              alt={product.name}
+              className="w-full rounded-lg shadow-lg"
+            />
+          )}
         </div>
 
         {/* Product Info */}
@@ -93,7 +126,7 @@ const ProductDetail: React.FC = () => {
 
           {/* Action Buttons */}
           <div className="flex gap-4">
-            <button onClick={() => addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.imageUrl })} className="btn-primary flex-1 py-3">
+            <button onClick={() => addToCart({ id: product.id, name: product.name, price: product.price, imageUrl: product.media && product.media.length > 0 ? product.media[0].url : undefined })} className="btn-primary flex-1 py-3">
               Add to Cart
             </button>
             <button className="btn-secondary flex-1 py-3">

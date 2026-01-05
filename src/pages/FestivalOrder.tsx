@@ -30,7 +30,7 @@ const FestivalOrder: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       await axios.post('http://localhost:5000/api/orders/festival', {
         deliveryDate: selectedDate,
         occasion,
@@ -68,7 +68,7 @@ const FestivalOrder: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map(p => (
                 <div key={p.id} className="card">
-                  <img src={p.imageUrl || '/placeholder.jpg'} alt={p.name} className="w-full h-40 object-cover rounded-lg mb-4" />
+                  <img src={p.media && p.media.length > 0 ? p.media[0].url : '/placeholder.jpg'} alt={p.name} className="w-full h-40 object-cover rounded-lg mb-4" />
                   <h3 className="font-semibold">{p.name}</h3>
                   <p className="text-lg font-bold text-primary-600">₹{p.price}</p>
                   <div className="flex items-center gap-2 mt-4">
