@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 
@@ -25,7 +26,7 @@ const Products: React.FC = () => {
       if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
       params.append('sort', filters.sort);
 
-      const response = await axios.get(`http://localhost:5000/api/products?${params}`);
+      const response = await axios.get(`${API_BASE_URL}/api/products?${params}`);
       setProducts(response.data.data);
     } catch (error) {
       console.error('Error fetching products:', error);

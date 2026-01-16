@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Product } from '../types';
 import ProductCard from './ProductCard';
 
@@ -15,7 +16,7 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({ category, currentProd
     if (category) {
       const fetchRelatedProducts = async () => {
         try {
-          const response = await axios.get(`http://localhost:5000/api/products?category=${category}&limit=5`);
+          const response = await axios.get(`${API_BASE_URL}/api/products?category=${category}&limit=5`);
           setProducts(response.data.data.filter((p: Product) => p.id !== currentProductId));
         } catch (error) {
           console.error('Error fetching related products:', error);

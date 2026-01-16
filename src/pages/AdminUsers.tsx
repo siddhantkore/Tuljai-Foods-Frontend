@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { User } from '../types';
 import UserModal from '../components/admin/UserModal';
 import useDebounce from '../hooks/useDebounce';
@@ -31,7 +32,7 @@ const AdminUsers: React.FC = () => {
         limit: itemsPerPage.toString(),
         search: debouncedSearchTerm,
       });
-      const response = await axios.get(`http://localhost:5000/api/admin/users?${params}`, {
+      const response = await axios.get(`${API_BASE_URL}/api/admin/users?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setUsers(response.data.data);
@@ -54,7 +55,7 @@ const AdminUsers: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this user?')) {
       try {
         const token = sessionStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/admin/users/${id}`, {
+        await axios.delete(`${API_BASE_URL}/api/admin/users/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         fetchUsers();
@@ -70,7 +71,7 @@ const AdminUsers: React.FC = () => {
 
     try {
       const token = sessionStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/admin/users/${editingUser.id}`, formData, {
+      await axios.put(`${API_BASE_URL}/api/admin/users/${editingUser.id}`, formData, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchUsers();

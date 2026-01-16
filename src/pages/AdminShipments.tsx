@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Shipment } from '../types';
 import ShipmentModal from '../components/admin/ShipmentModal';
 import UpdateShipmentStatusModal from '../components/admin/UpdateShipmentStatusModal';
@@ -28,7 +29,7 @@ const AdminShipments: React.FC = () => {
         limit: '10',
         status: statusFilter,
       });
-      const response = await axios.get('http://localhost:5000/api/shipments', {
+      const response = await axios.get(`${API_BASE_URL}/api/shipments`, {
         headers: { Authorization: `Bearer ${token}` },
         params,
       });
@@ -45,7 +46,7 @@ const AdminShipments: React.FC = () => {
     e.preventDefault();
     try {
       const token = sessionStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/shipments', createFormData, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post(`${API_BASE_URL}/api/shipments`, createFormData, { headers: { Authorization: `Bearer ${token}` } });
       fetchShipments();
       setShowCreateModal(false);
     } catch (error) {
@@ -58,7 +59,7 @@ const AdminShipments: React.FC = () => {
     if (!selectedShipment) return;
     try {
       const token = sessionStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/shipments/${selectedShipment.id}`, updateFormData, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`${API_BASE_URL}/api/shipments/${selectedShipment.id}`, updateFormData, { headers: { Authorization: `Bearer ${token}` } });
       fetchShipments();
       setShowUpdateModal(false);
     } catch (error) {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Product } from '../types';
 import ProductModal from '../components/admin/ProductModal';
 import useDebounce from '../hooks/useDebounce';
@@ -41,7 +42,7 @@ const AdminProducts: React.FC = () => {
         search: debouncedSearchTerm,
         category: categoryFilter,
       });
-      const response = await axios.get(`http://localhost:5000/api/admin/products?${params}`,
+      const response = await axios.get(`${API_BASE_URL}/api/admin/products?${params}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -102,9 +103,9 @@ const AdminProducts: React.FC = () => {
       };
 
       if (editingProduct) {
-        await axios.put(`http://localhost:5000/api/admin/products/${editingProduct.id}`, productData, config);
+        await axios.put(`${API_BASE_URL}/api/admin/products/${editingProduct.id}`, productData, config);
       } else {
-        await axios.post('http://localhost:5000/api/admin/products', productData, config);
+        await axios.post(`${API_BASE_URL}/api/admin/products`, productData, config);
       }
 
       fetchProducts();
@@ -136,7 +137,7 @@ const AdminProducts: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
         const token = sessionStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/admin/products/${id}`, {
+        await axios.delete(`${API_BASE_URL}/api/admin/products/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -165,7 +166,7 @@ const AdminProducts: React.FC = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/categories');
+        const res = await axios.get(`${API_BASE_URL}/api/categories`);
         // categories may be nested; flatten to top-level names
         const names: string[] = [];
         (res.data.data || []).forEach((cat: any) => {

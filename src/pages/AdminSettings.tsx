@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Setting } from '../types';
 
 const AdminSettings: React.FC = () => {
@@ -14,7 +15,7 @@ const AdminSettings: React.FC = () => {
     setLoading(true);
     try {
       const token = sessionStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/settings', {
+      const response = await axios.get(`${API_BASE_URL}/api/settings`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSettings(response.data.data);
@@ -36,7 +37,7 @@ const AdminSettings: React.FC = () => {
     try {
       const token = sessionStorage.getItem('token');
       const settingsToUpdate = settings.map(({ key, value }) => ({ key, value }));
-      await axios.put('http://localhost:5000/api/settings', settingsToUpdate, {
+      await axios.put(`${API_BASE_URL}/api/settings`, settingsToUpdate, {
         headers: { Authorization: `Bearer ${token}` },
       });
       alert('Settings updated successfully!');

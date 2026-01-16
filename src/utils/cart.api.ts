@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
-const API_BASE = import.meta.env.DEV ? 'http://localhost:5000' : '';
+const API_BASE = API_BASE_URL;
 
 const getToken = () => sessionStorage.getItem('token');
 

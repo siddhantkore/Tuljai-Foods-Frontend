@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../../config';
 
 interface Order {
   id: number;
@@ -29,8 +30,8 @@ const ShipmentModal: React.FC<ShipmentModalProps> = ({ show, onClose, onSubmit, 
         const config = { headers: { Authorization: `Bearer ${token}` } };
         try {
           const [ordersRes, carriersRes] = await Promise.all([
-            axios.get('http://localhost:5000/api/orders/admin', config),
-            axios.get('http://localhost:5000/api/carriers', config),
+            axios.get(`${API_BASE_URL}/api/orders/admin`, config),
+            axios.get(`${API_BASE_URL}/api/carriers`, config),
           ]);
           setOrders(ordersRes.data.data);
           setCarriers(carriersRes.data.data);

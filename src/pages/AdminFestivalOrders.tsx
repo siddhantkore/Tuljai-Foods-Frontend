@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 interface Order {
   id: number;
@@ -23,7 +24,7 @@ const AdminFestivalOrders: React.FC = () => {
     setLoading(true);
     try {
       const token = sessionStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/orders/admin?isFestivalOrder=true', {
+      const response = await axios.get(`${API_BASE_URL}/api/orders/admin?isFestivalOrder=true`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setOrders(response.data.data);
@@ -37,7 +38,7 @@ const AdminFestivalOrders: React.FC = () => {
   const handleApproval = async (orderId: number, status: 'APPROVED' | 'REJECTED') => {
     try {
       const token = sessionStorage.getItem('token');
-      await axios.put(`http://localhost:5000/api/orders/${orderId}/approval`, { status }, {
+      await axios.put(`${API_BASE_URL}/api/orders/${orderId}/approval`, { status }, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchFestivalOrders();

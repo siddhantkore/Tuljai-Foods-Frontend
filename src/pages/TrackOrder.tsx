@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 interface Tracking {
   id: number;
@@ -28,7 +29,7 @@ const TrackOrder: React.FC = () => {
     setShipment(null);
 
     try {
-      const response = await axios.get(`http://localhost:5000/api/shipments/${trackingNumber}/track`);
+      const response = await axios.get(`${API_BASE_URL}/api/shipments/${trackingNumber}/track`);
       setShipment(response.data.data);
     } catch (err) {
       setError('Tracking number not found. Please check the number and try again.');

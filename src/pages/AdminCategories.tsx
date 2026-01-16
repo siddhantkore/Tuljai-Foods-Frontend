@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import CategoryModal from '../components/admin/CategoryModal';
 
 interface Category {
@@ -24,7 +25,7 @@ const AdminCategories: React.FC = () => {
   const fetchCategories = async () => {
     try {
       const token = sessionStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/categories', {
+      const response = await axios.get(`${API_BASE_URL}/api/categories`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setCategories(response.data.data);
@@ -51,9 +52,9 @@ const AdminCategories: React.FC = () => {
       };
 
       if (editingCategory) {
-        await axios.put(`http://localhost:5000/api/categories/${editingCategory.id}`, dataToSend, config);
+        await axios.put(`${API_BASE_URL}/api/categories/${editingCategory.id}`, dataToSend, config);
       } else {
-        await axios.post('http://localhost:5000/api/categories', dataToSend, config);
+        await axios.post(`${API_BASE_URL}/api/categories`, dataToSend, config);
       }
 
       fetchCategories();
@@ -75,7 +76,7 @@ const AdminCategories: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this category?')) {
       try {
         const token = sessionStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/categories/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        await axios.delete(`${API_BASE_URL}/api/categories/${id}`, { headers: { Authorization: `Bearer ${token}` } });
         fetchCategories();
       } catch (error) {
         console.error('Error deleting category:', error);

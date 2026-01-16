@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -43,7 +44,7 @@ const AdminAnalytics: React.FC = () => {
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);
 
-        const response = await axios.get('http://localhost:5000/api/analytics/sales', {
+        const response = await axios.get(`${API_BASE_URL}/api/analytics/sales`, {
           headers: { Authorization: `Bearer ${token}` },
           params,
         });

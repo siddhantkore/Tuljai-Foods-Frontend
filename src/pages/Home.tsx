@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 
@@ -10,7 +11,7 @@ const Home: React.FC = () => {
   useEffect(() => {
     const fetchFeaturedProducts = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/products?sort=rating&limit=3');
+        const response = await axios.get(`${API_BASE_URL}/api/products?sort=rating&limit=3`);
         setFeaturedProducts(response.data.data);
       } catch (error) {
         console.error('Error fetching featured products:', error);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import DiscountModal from '../components/admin/DiscountModal';
 
 interface Discount {
@@ -37,7 +38,7 @@ const AdminDiscounts: React.FC = () => {
   const fetchDiscounts = async () => {
     try {
       const token = sessionStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/discounts', {
+      const response = await axios.get(`${API_BASE_URL}/api/discounts`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setDiscounts(response.data.data);
@@ -75,9 +76,9 @@ const AdminDiscounts: React.FC = () => {
       };
 
       if (editingDiscount) {
-        await axios.put(`http://localhost:5000/api/discounts/${editingDiscount.id}`, dataToSubmit, config);
+        await axios.put(`${API_BASE_URL}/api/discounts/${editingDiscount.id}`, dataToSubmit, config);
       } else {
-        await axios.post('http://localhost:5000/api/discounts', dataToSubmit, config);
+        await axios.post(`${API_BASE_URL}/api/discounts`, dataToSubmit, config);
       }
 
       fetchDiscounts();
@@ -108,7 +109,7 @@ const AdminDiscounts: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this discount?')) {
       try {
         const token = sessionStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/discounts/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        await axios.delete(`${API_BASE_URL}/api/discounts/${id}`, { headers: { Authorization: `Bearer ${token}` } });
         fetchDiscounts();
       } catch (error) {
         console.error('Error deleting discount:', error);

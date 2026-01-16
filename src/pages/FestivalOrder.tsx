@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Product } from '../types';
 
 const FestivalOrder: React.FC = () => {
@@ -12,7 +13,7 @@ const FestivalOrder: React.FC = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/products?category=HANDMADE_SWEETS');
+        const response = await axios.get(`${API_BASE_URL}/api/products?category=HANDMADE_SWEETS`);
         setProducts(response.data.data);
       } catch (error) {
         console.error('Error fetching products:', error);
@@ -31,7 +32,7 @@ const FestivalOrder: React.FC = () => {
   const handleSubmit = async () => {
     try {
       const token = sessionStorage.getItem('token');
-      await axios.post('http://localhost:5000/api/orders/festival', {
+      await axios.post(`${API_BASE_URL}/api/orders/festival`, {
         deliveryDate: selectedDate,
         occasion,
         items: selectedProducts.map(p => ({ productId: p.id, quantity: cart[p.id] })),

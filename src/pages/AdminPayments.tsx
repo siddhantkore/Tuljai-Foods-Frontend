@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import type { Payment } from '../types';
 
 const AdminPayments: React.FC = () => {
@@ -22,7 +23,7 @@ const AdminPayments: React.FC = () => {
         limit: '10',
         status: statusFilter,
       });
-      const response = await axios.get(`http://localhost:5000/api/payments/admin`, {
+      const response = await axios.get(`${API_BASE_URL}/api/payments/admin`, {
         headers: { Authorization: `Bearer ${token}` },
         params,
       });

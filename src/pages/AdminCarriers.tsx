@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import CarrierModal from '../components/admin/CarrierModal';
 
 interface Carrier {
@@ -29,7 +30,7 @@ const AdminCarriers: React.FC = () => {
   const fetchCarriers = async () => {
     try {
       const token = sessionStorage.getItem('token');
-      const response = await axios.get('http://localhost:5000/api/carriers', {
+      const response = await axios.get(`${API_BASE_URL}/api/carriers`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setCarriers(response.data.data);
@@ -56,9 +57,9 @@ const AdminCarriers: React.FC = () => {
       const config = { headers: { Authorization: `Bearer ${token}` } };
 
       if (editingCarrier) {
-        await axios.put(`http://localhost:5000/api/carriers/${editingCarrier.id}`, formData, config);
+        await axios.put(`${API_BASE_URL}/api/carriers/${editingCarrier.id}`, formData, config);
       } else {
-        await axios.post('http://localhost:5000/api/carriers', formData, config);
+        await axios.post(`${API_BASE_URL}/api/carriers`, formData, config);
       }
 
       fetchCarriers();
@@ -85,7 +86,7 @@ const AdminCarriers: React.FC = () => {
     if (window.confirm('Are you sure you want to delete this carrier?')) {
       try {
         const token = sessionStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/carriers/${id}`, {
+        await axios.delete(`${API_BASE_URL}/api/carriers/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         fetchCarriers();
